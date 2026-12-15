@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EBD6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="O Envelope">
+<title>O Envelope</title>
+<meta name="claude:search" content="O Envelope: acompanhamento da temporada de prêmios de cinema até o Oscar 2027: filmes indicados ao Globo de Ouro e ao Critics Choice, com capa, data de estreia e onde assistir; toque num filme para ver as indicações, marque vencedores e filmes vistos. Visual de memória analógica feito para celular: pôsteres em polaroids desbotadas com data carimbada, selo picotado, papel com grão e caderno pautado com caneta azul e marca-texto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,600..900,100;1,9..144,600..900,100&family=Caveat:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nostálgico e íntimo, como um álbum de lembranças da temporada — mas rápido de consultar no celular.
+   IDEA: a caixa de fotos reveladas: polaroids desbotadas com data carimbada, selo picotado e caderno de anotações.
+   PICTURE: a parede de polaroids (capas) com grão, vinheta e data laranja; caderno pautado nas categorias.
+   COLOUR and TYPE: papel creme #F4EBD6, marrom #5A2E12, caramelo #F2A33A, tinta azul #2B3A8C, marca-texto #E8B923; Fraunces macia (70s), Caveat (letra à mão), DM Sans, VT323 (data).
+   LAYOUT: mobile-first — cabeçalho-selo compacto, ingressos do calendário em carrossel, filtros roláveis, 2 colunas de polaroids, barra inferior fixa, ficha em bottom sheet. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F4EBD6,#1B130D);--paper:light-dark(#FBF5E8,#2A1E15);--ink:light-dark(#3B2112,#F3E6CC);--brown:light-dark(#5A2E12,#E9C9A0);
+--mut:light-dark(#8A6A52,#B79C80);--line:light-dark(#E3D3B6,#4A3627);--car:#F2A33A;--blue:light-dark(#2B3A8C,#9FB0F5);--hi:#E8B923;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;inset:0;background-image:var(--grain);opacity:.28;pointer-events:none;z-index:30;mix-blend-mode:multiply}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+h1,h2,.disp{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;line-height:1.02;text-wrap:balance;margin:0}
+.hand{font-family:Caveat,cursive;color:var(--blue)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:calc(18px + env(safe-area-inset-top)) 0 8px}
+.stampw{padding:7px;background:radial-gradient(circle,var(--bg) 0 4.5px,transparent 5px) -7px -7px/14px 14px,var(--brown);filter:drop-shadow(0 6px 10px #3B211233)}
+.stamp{position:relative;background:var(--brown);color:var(--bg);padding:16px 14px 14px;outline:1.5px dashed light-dark(#FFF1D055,#2A1A1055);outline-offset:-6px}
+.stamp::after{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.35;mix-blend-mode:overlay;pointer-events:none}
+.srow{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+.stamp h1{font-size:clamp(34px,9vw,56px);font-weight:900;font-style:italic;color:light-dark(#FFF1D0,#2A1A10)}
+.stamp h1 em{font-style:normal;font-family:Caveat,cursive;font-weight:700;color:var(--car);font-size:.9em;display:inline-block;transform:rotate(-4deg)}
+.cd{text-align:right;flex:none}
+.cd b{display:block;font:900 clamp(52px,14vw,84px)/.85 Fraunces,serif;color:var(--car)}
+.cd small{font-size:12px;line-height:1.2;display:block;max-width:10ch;margin-left:auto;opacity:.9}
+.lead{margin:12px 0 0;font-size:15px;max-width:52ch;opacity:.92}
+.tix{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 0 6px;margin:0 calc(-1*max(16px,env(safe-area-inset-left)));padding-inline:max(16px,env(safe-area-inset-left));scrollbar-width:none}
+.tix::-webkit-scrollbar{display:none}
+.tk{flex:none;scroll-snap-align:start;width:136px;background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;position:relative}
+.tk::before,.tk::after{content:"";position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--bg)}
+.tk::before{left:-7px}.tk::after{right:-7px}
+.tk .d{font:400 26px/1 VT323,monospace;color:#E2622A}
+.tk .e{font-weight:700;font-size:14px;line-height:1.2;margin-top:4px}
+.tk .s{font-size:12px;color:var(--mut)}
+.tk.past{opacity:.5}.tk.next{border:2px solid var(--car);background:light-dark(#FFF4DC,#33251A)}
+.tk.next .s{color:var(--ink);font-weight:700}
+</style>
+<header class="top"><div class="wrap">
+  <div class="stampw"><div class="stamp">
+    <div class="srow">
+      <h1>O Envelope <em>26/27</em></h1>
+      <div class="cd"><b id="days">–</b><small id="dayslbl">dias pro Oscar · 14 mar</small></div>
+    </div>
+    <p class="lead">Do festival de Cannes ao Oscar: quem concorre e quem já ganhou em cada prêmio, quando estreia e onde assistir.</p>
+  </div></div>
+  <div class="tix" id="cal" aria-label="Calendário da temporada"></div>
+</div></header>
+
+<style>
+.filters{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.srch{display:flex;gap:8px;margin-bottom:8px}
+.srch input{flex:1;font-size:16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);min-height:46px}
+.srch input::placeholder{color:var(--mut)}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,env(safe-area-inset-left)));padding:0 max(16px,env(safe-area-inset-left))}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:500;min-height:40px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--brown);color:var(--bg);border-color:var(--brown)}
+.sep{flex:none;width:1px;background:var(--line);margin:6px 2px}
+</style>
+<div class="filters"><div class="wrap">
+  <label class="srch"><input id="q" type="search" placeholder="Buscar filme, ator, diretor…" aria-label="Buscar" enterkeyhint="search"></label>
+  <div class="row" id="chips" role="group" aria-label="Filtros"></div>
+</div></div>
+
+<style>
+main{padding:16px 0 32px}
+.note{font-size:13px;color:var(--mut);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:28px 20px}}
+.film{all:unset;cursor:pointer;display:block;border-radius:4px}
+.pola{background:light-dark(#FFFBF1,#EFE3CB);padding:7px 7px 30px;border-radius:3px;box-shadow:0 1px 1px #5A2E1222,0 10px 18px -10px #3B211299;position:relative;transform:rotate(var(--r,0deg));transition:transform .2s}
+.film:active .pola{transform:rotate(0) scale(.98)}
+.ph{position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:1px;background-size:cover;background-position:center;filter:saturate(.72) contrast(.92) sepia(.18)}
+.ph::after{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.55;mix-blend-mode:overlay;box-shadow:inset 0 0 40px #2a140899}
+.ph .pt{position:absolute;left:9px;right:9px;bottom:30px;font:italic 800 clamp(19px,5.4vw,25px)/.98 Fraunces,serif;font-variation-settings:"SOFT" 100;color:#FFF1D0;text-shadow:0 1px 0 #5A2E12,0 3px 14px #0007;overflow-wrap:anywhere;z-index:1}
+.ph .orb{position:absolute;border-radius:50%}
+.ph.img .pt,.ph.img .orb{display:none}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.date{position:absolute;right:10px;bottom:6px;font:400 16px/1 VT323,monospace;color:#E2622A;text-shadow:0 0 4px #ff7a3a88;z-index:2;letter-spacing:.06em}
+.ph .date{bottom:8px}
+.cap{position:absolute;left:9px;bottom:6px;font:700 15px/1 Caveat,cursive;color:var(--blue)}
+.seal{position:absolute;top:-8px;right:-6px;z-index:3;background:var(--car);color:#3B2112;font:900 15px/1 Fraunces,serif;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 0 #5A2E12;transform:rotate(8deg)}
+.vi{position:absolute;top:10px;left:-4px;z-index:3;background:var(--hi);color:#3B2112;font:700 16px/1 Caveat,cursive;padding:3px 9px 4px;transform:rotate(-6deg);box-shadow:0 1px 2px #0003}
+.fname{display:block;font-weight:700;line-height:1.22;margin-top:10px;font-size:15px}
+.fmeta{display:block;font-size:13px;color:var(--mut);line-height:1.3;margin-top:2px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;margin-top:5px}
+.t-casa{background:light-dark(#DDE8C9,#2E3A1F);color:light-dark(#3D5A1A,#C6DE9E)}
+.t-cinema{background:light-dark(#F8D9B2,#4A2E12);color:light-dark(#7A3B08,#F6C68A)}
+.t-passou{background:light-dark(#E6DDF0,#2F2840);color:light-dark(#4B3A78,#C9B8F2)}
+.t-aguarde{background:var(--line);color:var(--mut)}
+.trof{position:absolute;top:30px;right:-6px;z-index:3;background:var(--blue);color:#FFF1D0;font:700 12px/1 "DM Sans",sans-serif;padding:4px 7px;border-radius:99px;transform:rotate(6deg);box-shadow:0 1px 2px #0003;white-space:nowrap}
+.medal{flex:none;font:700 18px/1 Caveat,cursive;color:#3B2112;background:var(--hi);padding:4px 10px 5px;transform:rotate(-3deg)}
+li.lost .nom{opacity:.55}
+.tally{margin:8px 0 0;font-size:14px}.tally b{font:900 20px Fraunces,serif;color:var(--brown)}
+.noms h3 small{font:500 14px "DM Sans",sans-serif;color:var(--mut)}
+.noms li.mine b::after{content:" (palpite)";font-weight:400;color:var(--mut)}
+.tk{font:inherit;color:inherit;text-align:left;display:block;cursor:pointer}
+.tk .d,.tk .e,.tk .s{display:block}
+.empty{padding:30px 0;color:var(--mut);font-family:Caveat,cursive;font-size:24px}
+</style>
+<main><div class="wrap">
+  <p class="note" id="note"></p>
+  <section id="films" class="grid" aria-live="polite"></section>
+
+<style>
+.award{margin-bottom:34px}
+.award h2{font-size:clamp(28px,7vw,40px);font-weight:900;font-style:italic;color:var(--brown)}
+.award .sub{color:var(--mut);margin:2px 0 14px;font-size:14px}
+.cats{display:grid;gap:12px}
+@media(min-width:760px){.cats{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.cat{background:var(--paper) repeating-linear-gradient(transparent 0 31px,light-dark(#D9E2F0,#3A3E55) 31px 32px);border-radius:6px;border:1px solid var(--line);box-shadow:0 6px 14px -12px #3B2112aa;position:relative;padding-left:14px}
+.cat::before{content:"";position:absolute;left:30px;top:0;bottom:0;width:1px;background:light-dark(#E7A0A0,#7A3A3A)}
+.cat summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px 8px 28px;min-height:52px;cursor:pointer}
+.cat summary::-webkit-details-marker{display:none}
+.cat summary .hand{font-size:25px;line-height:1.05}
+.cat summary .cnt{font-size:12px;color:var(--mut);white-space:nowrap}
+.cat summary .cnt::after{content:" ▾";}
+.cat[open] summary .cnt::after{content:" ▴"}
+.cat ol{list-style:none;margin:0;padding:0 8px 8px 28px}
+.cat li{display:flex;gap:8px;align-items:center;min-height:48px}
+.nom{all:unset;cursor:pointer;flex:1;padding:6px 0;line-height:1.25;font-size:15px}
+.nom small{display:block;color:var(--mut);font-size:13px}
+li.won .nom b{background:linear-gradient(transparent 45%,#E8B92399 45% 90%,transparent 90%)}
+.win{border:1.5px solid var(--line);background:var(--paper);border-radius:50%;width:44px;height:44px;flex:none;font-size:18px;color:var(--mut)}
+.win[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:#3B2112}
+.pending{border:2px dashed var(--line);border-radius:8px;padding:16px;font-family:Caveat,cursive;font-size:22px;color:var(--blue);line-height:1.2}
+</style>
+  <section id="cats" hidden></section>
+</div></main>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:light-dark(#FBF5E8EE,#2A1E15EE);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom))}
+.nav .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.nav button{border:0;background:transparent;border-radius:12px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mut)}
+.nav button svg{width:22px;height:22px}
+.nav button[aria-pressed=true]{color:var(--brown);background:light-dark(#F4EBD6,#1B130D)}
+</style>
+<nav class="nav" aria-label="Navegação"><div class="in">
+  <button id="tFilms" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 16h16"/></svg>Filmes</button>
+  <button id="tCats" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Categorias</button>
+  <button id="tSearch" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>Buscar</button>
+</div></nav>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:40;display:none;background:#1b0e06aa;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:min(760px,100%);max-height:94dvh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:10px max(18px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:800px){.sheet{align-items:center}.panel{border-radius:16px}}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 6px}
+.phead{position:sticky;top:-10px;z-index:2;display:flex;justify-content:flex-end;padding-top:2px;margin-bottom:-38px}
+.close{border:0;background:var(--paper);border-radius:50%;width:44px;height:44px;font-size:22px;box-shadow:0 1px 3px #0003}
+.hero{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:start;margin-top:6px}
+.hero .pola{--r:-3deg}
+.hero h2{font-size:clamp(28px,7.5vw,40px);font-weight:900;font-style:italic;padding-right:46px}
+.orig{color:var(--mut);margin:4px 0 0;font-size:14px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:16px}
+.box h4{margin:0 0 4px;font:700 22px/1.1 Caveat,cursive;color:var(--blue)}
+.box p{margin:0}
+.watch{margin:6px 0 0;padding-left:18px}
+.watch li{margin:3px 0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px;min-height:48px;font-size:14px;font-weight:700;text-decoration:none;color:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center}
+.btn.pri{background:var(--brown);border-color:var(--brown);color:var(--bg)}
+.noms h3{font:900 italic 24px/1.1 Fraunces,serif;margin:24px 0 6px;color:var(--brown)}
+.noms ul{list-style:none;margin:0;padding:0}
+.noms li{padding:9px 0;border-top:1px dashed var(--line)}
+.noms li b{display:block;font-size:15px}
+.noms li span{color:var(--mut);font-size:14px}
+.noms li.won b{background:linear-gradient(transparent 45%,#E8B92399 45% 90%,transparent 90%);display:inline}
+.noms li.won b::after{content:" ★";color:var(--car)}
+@media(max-width:380px){.hero{grid-template-columns:100px minmax(0,1fr)}}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle"><div class="panel" id="panel"></div></div>
+
+<style>
+footer{color:var(--mut);font-size:13px;padding-bottom:10px}
+footer p{margin:0 0 8px;max-width:70ch}
+</style>
+<footer><div class="wrap">
+  <p>Indicados e vencedores oficiais de Globo de Ouro, Critics Choice, Spirit, Gotham, Cannes e Veneza; os demais prêmios entram conforme forem anunciados (datas no calendário). Datas de estreia no Brasil pela tabela de lançamentos 2026 enviada por você e por notícias de 8 dez 2026; "a confirmar" quando ainda não há anúncio. Vencedores, "já vi" e capas ficam salvos só neste aparelho.</p>
+  <p>Pôsteres via TMDB — este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Dá pra trocar qualquer capa em "Trocar capa", na ficha.</p>
+</div></footer>
+
+<script>
+{
+const F={
+ody:["A Odisseia","The Odyssey","Universal","Cinemas BR: 16 jul 2026","casa",["Compra digital: Prime Video, Apple TV, Google TV e Claro TV+ (desde 17 nov)","Aluguel no Vivo Play a partir de 23 dez"]],
+bola:["A Bola Preta","La Bola Negra","Paris Filmes (BR) · Netflix (EUA)","Cinemas BR: 21 jan 2027","aguarde",["Estreia nos cinemas brasileiros em 21 jan 2027","Nos EUA já está na Netflix (desde 2 dez)"]],
+dune:["Duna: Parte Três","Dune: Part Three","Warner Bros.","Cinemas BR: 17 dez 2026","cinema",["Só nos cinemas — sessões antecipadas em 15 e 16 dez"]],
+phm:["Devoradores de Estrelas","Project Hail Mary","Amazon MGM","Cinemas BR: 18 mar 2026","casa",["Prime Video, incluso na assinatura (desde 3 jul)"]],
+inv:["The Invite","The Invite","A24","EUA: 26 jun 2026","aguarde",["Nos EUA, streaming na HBO Max desde 23 out","Brasil: a confirmar"]],
+pl:["Possible Love","Possible Love","Netflix","Netflix: 6 nov 2026","casa",["Netflix (lançamento mundial em 6 nov)"]],
+whn:["Wild Horse Nine","Wild Horse Nine","Searchlight","EUA: 6 nov 2026","aguarde",["Em cartaz nos EUA; Brasil a confirmar","Streaming sem data (Searchlight é da Disney)"]],
+rocky:["I Play Rocky","I Play Rocky","Amazon MGM","EUA: 13 nov 2026 (limitado)","aguarde",["Cinemas nos EUA; Brasil a confirmar","Streaming sem data (Prime Video é o caminho provável)"]],
+els:["Elsinore","Elsinore","Focus · Universal (BR)","Cinemas BR: 28 jan 2027","aguarde",["Estreia no Brasil prevista para 28 jan 2027","EUA: em cartaz desde 20 nov"]],
+ycse:["You Can See Everything","You Can See Everything","A24","EUA: 16 out 2026","aguarde",["Nos EUA, aluguel/compra digital desde 24 nov","Brasil: a confirmar"]],
+debut:["The Debut","The Debut","A24","EUA: 11 dez 2026 (limitado)","aguarde",["EUA: limitado em 11 dez, amplo em 25 dez","Brasil: a confirmar"]],
+aoas:["All of a Sudden","All of a Sudden (Soudain)","Neon","EUA: 25 nov 2026","aguarde",["Cinemas nos EUA desde 25 nov","Brasil: a confirmar"]],
+fjord:["Fjord","Fjord","Neon · Diamond Films (BR)","Cinemas BR: 4 fev 2027","aguarde",["Estreia nos cinemas brasileiros em fevereiro (Diamond Films)","EUA: em cartaz desde 9 out"]],
+ts5:["Toy Story 5","Toy Story 5","Disney · Pixar","Cinemas BR: 18 jun 2026","casa",["Disney+, incluso na assinatura (desde 23 set)"]],
+mich:["Michael","Michael","Lionsgate · Universal","Cinemas: 24 abr 2026","casa",["Aluguel ou compra no Prime Video (desde 8 jun)"]],
+dig:["Digger","Digger","Warner Bros.","Cinemas BR: 1 out 2026","aguarde",["Já passou pelos cinemas; streaming sem data anunciada"]],
+beh:["Behemoth!","Behemoth! (Uma Vida Composta em Peças)","Searchlight · 20th Century","Cinemas BR: 3 dez 2026","cinema",["Em cartaz nos cinemas"]],
+sheep:["The Sheep Detectives","The Sheep Detectives","Amazon MGM","—","casa",["Prime Video"]],
+club:["Club Kid","Club Kid","A24"],obs:["Obsession","Obsession","Focus Features"],coy:["Coyote vs. Acme","Coyote vs. Acme","Ketchup Entertainment"],
+iron:["Iron Boy","Iron Boy","Sony Pictures Classics"],ray:["Ray Gunn","Ray Gunn","Netflix"],tang:["Tangles","Tangles","IFC"],
+wild:["Wildwood","Wildwood","Fathom · FilmNation"],hop:["Hoppers","Hoppers","Disney · Pixar"],back:["Backrooms","Backrooms","A24"],
+godz:["Godzilla Minus Zero","Godzilla Minus Zero","GKIDS"],spidey:["Homem-Aranha: Um Novo Dia","Spider-Man: Brand New Day","Sony"],
+father:["Fatherland","Fatherland","MUBI"],mino:["Minotaur","Minotaur","MUBI"],disc:["Disclosure Day","Disclosure Day","Universal"],
+prime:["Primetime","Primetime","A24"],rose:["Rose","Rose",""],gentle:["Gentle Monster","Gentle Monster",""],
+pick:["The Only Living Pickpocket in New York","The Only Living Pickpocket in New York",""],wicker:["Wicker","Wicker",""],
+camp:["Teenage Sex and Death at Camp Miasma","Teenage Sex and Death at Camp Miasma",""],drama:["The Drama","The Drama","A24"],
+art:["Artificial","Artificial",""],tlc:["Tender Loving Care","Tender Loving Care",""],mouse:["Mouse","Mouse",""],
+jos:["Josephine","Josephine",""],heu:["Being Heumann","Being Heumann",""],boost:["I Love Boosters","I Love Boosters",""],
+wuth:["O Morro dos Ventos Uivantes","Wuthering Heights","Warner Bros."],bone:["28 Years Later: The Bone Temple","28 Years Later: The Bone Temple","Sony"],
+furious:["The Furious","The Furious",""],cliff:["The Further Mis-Adventures of Cliff Booth","The Further Mis-Adventures of Cliff Booth","Netflix"],
+power:["Power Ballad","Power Ballad",""],tuner:["Tuner","Tuner",""]
+};
+const A={
+gg:{n:"Globo de Ouro",sub:"84ª edição · cerimônia em 10 jan 2027 (CBS / Paramount+)",c:[
+["Filme – Drama",[["","aoas"],["","club"],["","fjord"],["","bola"],["","ody"],["","pl"]]],
+["Filme – Musical ou Comédia",[["","debut"],["","rocky"],["","inv"],["","obs"],["","phm"],["","whn"]]],
+["Animação",[["","coy"],["","iron"],["","ray"],["","tang"],["","ts5"],["","wild"]]],
+["Filme em Língua Não Inglesa",[["","aoas"],["","father"],["","fjord"],["","bola"],["","mino"],["","pl"]]],
+["Conquista Cinematográfica e de Bilheteria",[["","back"],["","godz"],["","mich"],["","obs"],["","ody"],["","spidey"],["","ts5"],["","ycse"]]],
+["Direção",[["Javier Calvo e Javier Ambrossi","bola"],["Jesse Eisenberg","debut"],["Alejandro G. Iñárritu","dig"],["Martin McDonagh","whn"],["Christopher Nolan","ody"],["Olivia Wilde","inv"]]],
+["Atriz – Drama",[["Emily Blunt","disc"],["Jeon Do-yeon","pl"],["Virginie Efira","aoas"],["Sandra Hüller","rose"],["Renate Reinsve","fjord"],["Léa Seydoux","gentle"]]],
+["Ator – Drama",[["Matt Damon","ody"],["Pedro Pascal","beh"],["Robert Pattinson","prime"],["Andrew Scott","els"],["Sebastian Stan","fjord"],["John Turturro","pick"]]],
+["Atriz – Musical ou Comédia",[["Olivia Colman","wicker"],["Hannah Einbinder","camp"],["Julianne Moore","debut"],["Inde Navarrette","obs"],["Olivia Wilde","inv"],["Zendaya","drama"]]],
+["Ator – Musical ou Comédia",[["Yura Borisov","art"],["Tom Cruise","dig"],["Ryan Gosling","phm"],["Anthony Ippolito","rocky"],["John Malkovich","whn"],["Seth Rogen","inv"]]],
+["Atriz Coadjuvante",[["Penélope Cruz","inv"],["Anne Hathaway","ody"],["Sandra Hüller","father"],["Samantha Morton","ody"],["Kate O'Flynn","tlc"],["Tao Okamoto","aoas"]]],
+["Ator Coadjuvante",[["Andrew Garfield","art"],["Paul Giamatti","debut"],["Guitarricadelafuente","bola"],["John Leguizamo","ody"],["Edward Norton","inv"],["Sam Rockwell","whn"]]],
+["Roteiro",[["Calvo, Ambrossi e Alberto Conejero","bola"],["Lee Chang-dong e Oh Jung-mi","pl"],["Jesse Eisenberg","debut"],["Ryusuke Hamaguchi","aoas"],["Will McCormack e Rashida Jones","inv"],["Martin McDonagh","whn"]]],
+["Trilha Sonora",[["Damon Albarn","art"],["The Behemoth! Collective","beh"],["Ludwig Göransson","ody"],["Daniel Pemberton","phm"],["Raül Refree","bola"],["Hans Zimmer","dune"]]],
+["Canção Original",[["“I Knew It, I Knew You”","ts5"],["“La Nieve”","bola"],["“The Better Part of Bravery”","wild"],["“This City May Have Chewed Me Up (But It Hasn't Spit Me Out)”","debut"],["“When I'm Home”","ody"],["“Your God Is Sleeping”","beh"]]]
+]},
+cc:{n:"Critics Choice",sub:"32ª edição · cerimônia em 3 jan 2027 (E! / USA Network)",c:[
+["Filme",[["","dune"],["","els"],["","rocky"],["","inv"],["","bola"],["","ody"],["","pl"],["","phm"],["","whn"],["","ycse"]]],
+["Direção",[["Javier Calvo e Javier Ambrossi","bola"],["Nathan Fielder e Lance Oppenheim","ycse"],["Martin McDonagh","whn"],["Christopher Nolan","ody"],["Denis Villeneuve","dune"],["Olivia Wilde","inv"]]],
+["Ator",[["Matt Damon","ody"],["Ryan Gosling","phm"],["Anthony Ippolito","rocky"],["John Malkovich","whn"],["Andrew Scott","els"],["John Turturro","pick"]]],
+["Atriz",[["Emily Blunt","disc"],["Sandra Hüller","rose"],["Jeon Do-yeon","pl"],["Julianne Moore","debut"],["Inde Navarrette","obs"],["Olivia Wilde","inv"]]],
+["Ator Coadjuvante",[["Andrew Garfield","art"],["Paul Giamatti","debut"],["Guitarricadelafuente","bola"],["John Leguizamo","ody"],["Robert Pattinson","ody"],["Sam Rockwell","whn"]]],
+["Atriz Coadjuvante",[["Penélope Cruz","inv"],["Anne Hathaway","ody"],["Samantha Morton","ody"],["Tao Okamoto","aoas"],["Sophie Okonedo","mouse"],["Amanda Seyfried","ycse"]]],
+["Ator/Atriz Jovem",[["Reggie Absolom","club"],["Vanessa Ceban","fjord"],["Katherine Mallen Kupferer","mouse"],["Mason Reeves","jos"],["Alexa Swinton","beh"],["Juliano Valdi","mich"]]],
+["Elenco e Seleção de Elenco",[["Bernard Telsey e Adam Caldwell","heu"],["Carmen Cuba","club"],["Rick Montgomery","rocky"],["Eva Leira e Yolanda Serrano","bola"],["John Papsidera","ody"],["Sarah Halley Finn","whn"]]],
+["Roteiro Original",[["Curry Barker","obs"],["Jesse Eisenberg","debut"],["Jordan Firstman","club"],["Peter Gamble","rocky"],["Martin McDonagh","whn"],["Simon Rich","art"]]],
+["Roteiro Adaptado",[["Calvo, Ambrossi e Alberto Conejero","bola"],["Drew Goddard","phm"],["Ryusuke Hamaguchi e Léa Le Dimna","aoas"],["Will McCormack e Rashida Jones","inv"],["Christopher Nolan","ody"],["Denis Villeneuve e Brian K. Vaughan","dune"]]],
+["Fotografia",[["Emmanuel Lubezki","dig"],["Linus Sandgren","dune"],["Gris Jordana","bola"],["Hoyte van Hoytema","ody"],["Greig Fraser","phm"],["Caleb Deschanel","wild"]]],
+["Design de Produção",[["Danny Vermette e Trevor Johnston","back"],["Dennis Gassner, Richard L. Johnson e Anna Pinnock","dig"],["Patrice Vermette e Shane Vieau","dune"],["Ruth De Jong e Larry Dias","ody"],["Charles Wood e John Bush","phm"],["Nelson Lowry, Nick Mariana e Nikki Woolsey","wild"]]],
+["Montagem",[["Joe Walker","dune"],["Alberto Gutiérrez","bola"],["Curry Barker","obs"],["Jennifer Lame","ody"],["Joel Negron","phm"],["Adam Locke-Norton","ycse"]]],
+["Figurino",[["Jacqueline West","dune"],["Shirley Kurata","boost"],["Ana López Cobos","bola"],["Ellen Mirojnick","ody"],["András Dániel Tóth e Attila Godena-Juhász","wicker"],["Jacqueline Durran","wuth"]]],
+["Cabelo e Maquiagem",[["Flora Moody e John Nolan","bone"],["Kazu Hiro e Alessandro Bertolazzi","dig"],["Heike Merker, Love Larson e Eva von Bahr","dune"],["Bill Corso, Carla Joi Farmer e Christien Tinsley","mich"],["Luisa Abel, Gloria Casny, Conor O'Sullivan e Rox Hodenfield","ody"],["Joe Dunckley e Sarah Rubano","wicker"]]],
+["Efeitos Visuais",[["Equipe de efeitos","coy"],["Paul Lambert, Mag Sarnowska, Eric Barba e Gerd Nefzer","dune"],["Takayuki Ueki, Eisin Okubo, Takashi Yamazaki e Tatsuji Nojima","godz"],["Andrew Jackson, Andrew Lockley, Giacomo Mineo e Scott R. Fisher","ody"],["Paul Lambert, Mag Sarnowska, Neal Scanlan e Chris Corbould","phm"],["Eric Wachtman e Joe Beckley","wild"]]],
+["Design de Dublês",[["Lee Morrison e Roger Yuan","dune"],["Kensuke Sonomura","furious"],["Dave Macomber","cliff"],["Equipe de dublês","godz"],["George Cottle, Colin Follenweider e Marlow Warrington-Mattei","ody"],["Christopher Clark Cowan e equipe","spidey"]]],
+["Som",[["Equipe de som","beh"],["Equipe de som","dune"],["Natsuko Inoue e Hisafumi Takeuchi","godz"],["Willie Burton, Craig Henighan, Gary A. Rizzo e Kevin O'Connell","ody"],["Erik Aadahl e equipe","phm"],["Johnnie Burn","tuner"]]],
+["Trilha Sonora",[["Michael Abels, Michael Giacchino, Alan Silvestri e outros","beh"],["Naoki Sato","godz"],["Raül Refree","bola"],["Ludwig Göransson","ody"],["Daniel Pemberton","phm"],["Ari Balouzian","ycse"]]],
+["Canção",[["“Your God Is Sleeping”","beh"],["“This City May Have Chewed Me Up (But It Hasn't Spit Me Out)”","debut"],["“La Nieve”","bola"],["“When I'm Home”","ody"],["“How to Write a Song Without You”","power"],["“I Knew It, I Knew You”","ts5"]]],
+["Animação",[["","coy"],["","hop"],["","ray"],["","tang"],["","ts5"],["","wild"]]],
+["Comédia",[["","club"],["","coy"],["","debut"],["","inv"],["","sheep"],["","whn"]]],
+["Filme em Língua Estrangeira",[["","aoas"],["","father"],["","fjord"],["","bola"],["","mino"],["","pl"]]]
+]}};
+Object.assign(F,{
+clar:["Clarissa","Clarissa","Neon"],dream:["Dreams in Nightmares","Dreams in Nightmares",""],paper:["Paper Tiger","Paper Tiger","Neon"],
+ymym:["Your Mother Your Mother Your Mother","Your Mother Your Mother Your Mother","Amazon MGM"],queen:["Queen at Sea","Queen at Sea","Greenwich Entertainment"],
+ben:["Ben'Imana","Ben'Imana",""],heron:["Blue Heron","Blue Heron",""],every:["Everytime","Everytime","1-2 Special"],fili:["Filipiñana","Filipiñana",""],
+grad:["La Gradiva","La Gradiva","1-2 Special"],fox:["A Fox Under a Pink Moon","A Fox Under a Pink Moon",""],naza:["NAZA","NAZA",""],closure:["Closure","Closure",""],
+harlem:["Once Upon a Time in Harlem","Once Upon a Time in Harlem",""],isgod:["Is God Is","Is God Is",""],madb:["Mad Bills to Pay","Mad Bills to Pay (or Destiny, dile que no soy malo)",""],
+maddie:["Maddie's Secret","Maddie's Secret","Magnolia"],chris:["The Christophers","The Christophers",""],sense:["Sense and Sensibility","Sense and Sensibility","Focus Features"],
+aton:["Atonement","Atonement",""],bed:["Bedford Park","Bedford Park",""],waves:["In Waves","In Waves",""],bfilm:["Blue Film","Blue Film",""],
+friend:["The Friend's House Is Here","The Friend's House Is Here",""],ifigo:["If I Go Will They Miss Me","If I Go Will They Miss Me",""],husk:["The Infinite Husk","The Infinite Husk",""],
+late:["Late Fame","Late Fame",""],misty:["Misty Green","Misty Green",""],hunt:["The Huntress","The Huntress",""],union:["Union County","Union County",""],
+rivals:["The Rivals of Amziah King","The Rivals of Amziah King",""],stmt:["A Statement","A Statement",""],runa:["Runa Simi","Runa Simi",""],
+mount:["To Hold a Mountain","To Hold a Mountain",""],eleph:["Elephants in the Fog","Elephants in the Fog",""],silent:["Silent Friend","Silent Friend",""],
+woman:["Woman Unknown","Kvinde Ukendt (Woman Unknown)",""],dau:["DAU","DAU",""],soldier:["Un Bon Petit Soldat","Un Bon Petit Soldat (A Good Little Soldier)",""],
+p1518:["15/18","15/18 (A Place to Heal)",""],dreamed:["The Dreamed Adventure","Das geträumte Abenteuer",""],salut:["Notre Salut","Notre Salut (A Man of His Time)",""],coward:["Coward","Coward",""]
+});
+A.gg.d=[["2026-12-07","indicações"],["2027-01-10","cerimônia"]];A.gg.st="noms";A.gg.s="Globo";
+A.cc.d=[["2026-12-04","indicações"],["2027-01-03","cerimônia"]];A.cc.st="noms";A.cc.s="Critics Choice";
+const W=1;
+Object.assign(A,{
+spirit:{n:"Spirit Awards",s:"Spirit",sub:"42ª edição · cinema independente · cerimônia em 6 mar 2027",st:"noms",d:[["2026-12-07","indicações"],["2027-03-06","cerimônia"]],c:[
+["Filme",[["","club"],["","inv"],["","jos"],["","queen"],["","ymym"]]],
+["Primeiro Filme",[["Reed Van Dyk","aton"],["Stephanie Ahn","bed"],["Phuong Mai Nguyen","waves"],["Aleshea Harris","isgod"],["John Early","maddie"]]],
+["Prêmio John Cassavetes (até US$ 1 mi)",[["Elliot Tuttle","bfilm"],["Shatara Michelle Ford","dream"],["Maryam Ataei e Hossein Keshavarz","friend"],["Walter Thompson-Hernández","ifigo"],["Joel Alfonso Vargas","madb"]]],
+["Direção",[["Beth de Araújo","jos"],["Lance Hammer","queen"],["Jane Schoenbrun","camp"],["Bassam Tariq","ymym"],["Olivia Wilde","inv"]]],
+["Roteiro",[["Beth de Araújo","jos"],["Jesse Eisenberg","debut"],["Alex Huston Fischer e Eleanor Wilson","wicker"],["Lance Hammer","queen"],["Kelly O'Sullivan","mouse"]]],
+["Primeiro Roteiro",[["Stephanie Ahn","bed"],["Curry Barker","obs"],["Aleshea Harris","isgod"],["Aaron Silverstein","husk"],["Reed Van Dyk","aton"]]],
+["Atuação Principal",[["Mahershala Ali","ymym"],["Juliette Binoche","queen"],["Moon Choi","bed"],["Willem Dafoe","late"],["Rosalind Eleazar","misty"],["Julianne Moore","debut"],["Inde Navarrette","obs"],["Adriana Paz","hunt"],["Will Poulter","union"],["John Turturro","pick"]]],
+["Atuação Coadjuvante",[["Hiam Abbass","aton"],["Reed Birney","bfilm"],["Danielle Brooks","ifigo"],["Anna Calder-Marshall","queen"],["John Cho","ymym"],["Tom Courtenay","queen"],["Penélope Cruz","inv"],["Skyler Gisondo","prime"],["Sophie Okonedo","mouse"],["Channing Tatum","jos"]]],
+["Atuação Revelação",[["Reggie Absolom","club"],["Adia","ymym"],["Mallori Johnson","isgod"],["Angelina LookingGlass","rivals"],["Mason Lily Reeves","jos"]]],
+["Fotografia",[["Katelin Arizmendi","ymym"],["Jeremy Cox","back"],["Miguel I. Littin-Menz","rivals"],["Adam Newport-Berra","club"],["Eric K. Yue","camp"]]],
+["Montagem",[["Roberto Fernandez","waves"],["Chelsi Johnston","aton"],["Cam McLauchlin","ymym"],["Jane Rizzo","stmt"],["Patrick J. Smith","rivals"]]],
+["Documentário",[["","naza"],["","harlem"],["","runa"],["","mount"],["","ycse"]]],
+["Filme Internacional",[["","aoas"],["","clar"],["","every"],["","fjord"],["","tlc"]]],
+["Primeiro Filme Internacional",[["","ben"],["","heron"],["","eleph"],["","fili"],["","grad"]]],
+["Prêmio Robert Altman (elenco)",[["Boots Riley e elenco","boost",W]]],
+["Prêmio Robert Redford",[["Ildikó Enyedi","silent",W]]]
+]},
+gotham:{n:"Gotham Awards",s:"Gotham",sub:"Cerimônia realizada em 30 nov 2026 · vencedores marcados",st:"done",d:[["2026-11-30","cerimônia"]],c:[
+["Filme",[["","clar"],["","club"],["","debut"],["","dream"],["","inv",W],["","jos"],["","mouse"],["","paper"],["","prime"],["","camp"],["","ymym"]]],
+["Filme Internacional (empate)",[["","aoas"],["","ben",W],["","heron"],["","every"],["","father"],["","fili"],["","grad"],["","mino"],["","pl",W],["","tlc"]]],
+["Documentário",[["","closure"],["","fox",W],["","naza"],["","harlem"],["","ycse"]]],
+["Direção (empate)",[["Ryusuke Hamaguchi","aoas"],["Sandra Wollner","every"],["Andrey Zvyagintsev","mino",W],["Jane Schoenbrun","camp",W],["Mike Leigh","tlc"]]],
+["Diretor Revelação",[["Sophy Romvari","heron"],["Jordan Firstman","club"],["Aleshea Harris","isgod"],["Marine Atlan","grad",W],["Joel Alfonso Vargas","madb"],["John Early","maddie"]]],
+["Roteiro Original",[["Sandra Wollner","every"],["Marine Atlan e Anne Brouillet","grad"],["Lee Chang-dong e Oh Jung-mi","pl",W],["Mike Leigh","tlc"],["Martin McDonagh","whn"]]],
+["Roteiro Adaptado",[["Ryusuke Hamaguchi","aoas"],["Chuko Esiri","clar",W],["Rashida Jones e Will McCormack","inv"],["Simon Lyashenko e Andrey Zvyagintsev","mino"],["Ajon Singh","prime"]]],
+["Atuação Principal (empate)",[["Mahershala Ali","ymym"],["Gillian Anderson","camp"],["Jeon Do-yeon","pl"],["John Early","maddie"],["John Malkovich","whn",W],["Ian McKellen","chris"],["Julianne Moore","debut",W],["Sophie Okonedo","clar"],["Andrew Scott","els"],["John Turturro","pick"]]],
+["Atuação Coadjuvante (empate)",[["Tom Courtenay","queen",W],["Esmé Creed-Miles","sense"],["Penélope Cruz","inv",W],["Adam Driver","paper"],["Andrew Garfield","art"],["Skyler Gisondo","prime"],["Sandra Hüller","father"],["Kate O'Flynn","tlc"],["Tao Okamoto","aoas"],["Channing Tatum","jos"]]],
+["Atuação Revelação",[["Adia","ymym",W],["India Amarteifio","clar"],["Guitarricadelafuente","bola"],["Colas Quignard","grad"],["Mason Reeves","jos"]]],
+["Prêmio do Público",[["","back"],["","bola",W],["","drama"],["","inv"],["","mich"],["","obs"],["","phm"],["","ycse"]]]
+]},
+cannes:{n:"Festival de Cannes",s:"Cannes",sub:"79ª edição · prêmios entregues em 23 mai 2026",st:"done",d:[["2026-05-23","premiação"]],c:[
+["Palma de Ouro",[["","fjord",W]]],["Grande Prêmio",[["","mino",W]]],["Prêmio do Júri",[["","dreamed",W]]],
+["Direção (empate)",[["Javier Calvo e Javier Ambrossi","bola",W],["Paweł Pawlikowski","father",W]]],
+["Roteiro",[["Emmanuel Marre","salut",W]]],["Atriz (empate)",[["Virginie Efira e Tao Okamoto","aoas",W]]],
+["Ator (empate)",[["Emmanuel Macchia e Valentin Campagne","coward",W]]],["Caméra d'Or (estreia)",[["","ben",W]]]
+]},
+venice:{n:"Festival de Veneza",s:"Veneza",sub:"83ª edição · prêmios entregues em 12 set 2026",st:"done",d:[["2026-09-12","premiação"]],c:[
+["Leão de Ouro",[["","woman",W]]],["Leão de Prata – Grande Prêmio do Júri",[["","pl",W]]],["Leão de Prata – Direção",[["Ilya Khrzhanovsky","dau",W]]],
+["Copa Volpi – Atriz",[["Mathilde Arcel","woman",W]]],["Copa Volpi – Ator",[["John Malkovich","whn",W]]],
+["Roteiro",[["Stéphane Brizé, Coralie Amédéo e Olivier Gorce","soldier",W]]],["Prêmio Especial do Júri",[["","naza",W]]],["Prêmio Marcello Mastroianni",[["Malou Khebizi","p1518",W]]]
+]},
+goya:{n:"Goya",s:"Goya",sub:"41ª edição (Espanha) · A Bola Preta está entre as inscritas",st:"soon",d:[["2026-12-15","indicações"],["2027-02-06","cerimônia em Pamplona"]],c:[]},
+dga:{n:"DGA",s:"DGA",sub:"Sindicato dos Diretores",st:"soon",d:[["2027-01-07","indicações"],["2027-01-30","cerimônia"]],c:[]},
+pga:{n:"PGA",s:"PGA",sub:"Sindicato dos Produtores",st:"soon",d:[["2027-01-08","indicações"],["2027-02-27","cerimônia"]],c:[]},
+actor:{n:"Actor Awards",s:"Actor Awards",sub:"Antigo SAG · Netflix",st:"soon",d:[["2027-01-06","indicações"],["2027-02-28","cerimônia"]],c:[]},
+bafta:{n:"BAFTA",s:"BAFTA",sub:"80ª edição · Londres",st:"soon",d:[["2027-01-07","pré-lista"],["2027-01-19","indicações"],["2027-02-21","cerimônia"]],c:[]},
+wga:{n:"WGA",s:"WGA",sub:"Sindicato dos Roteiristas",st:"soon",d:[["2027-02-13","cerimônia"]],c:[]},
+cesar:{n:"César",s:"César",sub:"52ª edição (França)",st:"soon",d:[["2027-01-22","indicações"],["2027-02-25","cerimônia"]],c:[]},
+annie:{n:"Annie Awards",s:"Annie",sub:"Animação",st:"soon",d:[["2027-01-20","indicações"],["2027-02-20","cerimônia"]],c:[]},
+ace:{n:"ACE Eddie",s:"ACE · montagem",sub:"Montadores",st:"soon",d:[["2027-01-14","indicações"],["2027-02-06","cerimônia"]],c:[]},
+asc:{n:"ASC",s:"ASC · fotografia",sub:"Diretores de fotografia",st:"soon",d:[["2027-01-12","indicações"],["2027-03-07","cerimônia"]],c:[]},
+adg:{n:"ADG",s:"ADG · direção de arte",sub:"Diretores de arte",st:"soon",d:[["2027-01-07","indicações"],["2027-02-27","cerimônia"]],c:[]},
+cdg:{n:"CDG",s:"CDG · figurino",sub:"Figurinistas",st:"soon",d:[["2026-12-18","indicações"],["2027-02-25","cerimônia"]],c:[]},
+muahs:{n:"MUAHS",s:"MUAHS · maquiagem",sub:"Maquiadores e cabeleireiros",st:"soon",d:[["2026-12-21","indicações"],["2027-02-20","cerimônia"]],c:[]},
+ves:{n:"VES",s:"VES · efeitos",sub:"Efeitos visuais",st:"soon",d:[["2027-01-19","indicações"],["2027-02-17","cerimônia"]],c:[]},
+cas:{n:"CAS",s:"CAS · mixagem",sub:"Mixagem de som",st:"soon",d:[["2027-01-12","indicações"],["2027-03-06","cerimônia"]],c:[]},
+mpse:{n:"MPSE Golden Reel",s:"MPSE · edição de som",sub:"Editores de som",st:"soon",d:[["2027-01-11","indicações"],["2027-03-07","cerimônia"]],c:[]},
+oscar:{n:"Oscar",s:"Oscar",sub:"99ª edição",st:"soon",d:[["2026-12-15","pré-listas"],["2027-01-21","indicações"],["2027-03-14","cerimônia"]],c:[]}
+});
+const ORDER=["gg","cc","spirit","gotham","cannes","venice","goya","dga","pga","actor","bafta","wga","cesar","annie","ace","asc","adg","cdg","muahs","ves","cas","mpse","oscar"];
+/* estreias no Brasil (tabela enviada pelo Mateus): id: [título BR ou "", data ISO, distribuidora BR] */
+const BR={
+bone:["Extermínio: O Templo dos Ossos","2026-01-15","Sony"],wuth:["O Morro dos Ventos Uivantes","2026-02-12","Warner"],
+hop:["Cara de Um, Focinho de Outro","2026-03-05","Disney"],phm:["","2026-03-19","Sony"],drama:["O Drama","2026-04-09","Diamond"],
+sheep:["As Ovelhas Detetives","2026-05-07","Sony"],obs:["Obsessão","2026-05-14","Universal"],back:["Backrooms: Um Não-Lugar","2026-05-28","Imagem"],
+disc:["Dia D","2026-06-11","Universal"],power:["Hit para Dois","2026-06-11","Diamond"],tuner:["O Afinador","2026-06-11","Paris Filmes"],
+ts5:["","2026-06-18","Disney"],inv:["O Convite","2026-07-09","independente"],ody:["","2026-07-16","Universal"],
+spidey:["","2026-07-29","Sony"],camp:["Acampamento Miasma: Adolescência, Sexo e Morte","2026-08-13","independente"],
+coy:["","2026-08-27","Paris Filmes"],dig:["","2026-10-01","Warner"],naza:["Naza","2026-10-01","independente"],
+sense:["Razão e Sensibilidade","2026-10-29","Universal"],wild:["O Bosque Selvagem","2026-10-29","Imagem"],father:["A Terra do Meu Pai","2026-10-29","independente"],
+whn:["Cavalo Selvagem Nove","2026-11-05","Disney"],godz:["","2026-11-05","independente"],boost:["","2026-11-19","Universal"],
+rocky:["Eu Sou o Rocky","2026-11-19","Diamond"],jos:["Josephine: Fragmentos de um Crime","2026-11-19","independente"],
+cliff:["As Novas Desventuras de Cliff Booth","2026-11-25","—"],ycse:["Tudo Pode Ser Visto","2026-11-26","Sony"],
+mino:["Minotauro","2026-12-03","independente"],ray:["","2026-12-03","independente"],beh:["Behemoth! Uma Vida Composta em Peças","2026-12-10","Disney"],
+dune:["","2026-12-17","Warner"],coward:["Covarde","2026-12-31","independente"],
+bola:["","2027-01-21","Paris Filmes"],els:["","2027-01-28","Universal"],fjord:["","2027-02-04","Diamond"]
+};
+const isoTxt=s=>{const[y,m,d]=s.split("-").map(Number);return d+" "+["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][m-1]+" "+y};
+for(const id in BR){const f=F[id];if(!f)continue;const[t,iso,dist]=BR[id];
+ if(t){if(f[1]===f[0])f[1]=f[1];f[0]=t}
+ f[3]="Cinemas BR: "+isoTxt(iso);f[6]=iso;f[7]=dist;
+ if(f[4]!=="casa"){const fut=iso>"2026-12-08";
+  const keep=(f[5]||[]).filter(w=>!/^(Brasil: a confirmar|Em cartaz|Só nos cinemas|Estreia no|Estreia nos|Já passou|Cinemas nos EUA; Brasil|Em cartaz nos EUA; Brasil)/.test(w));
+  f[5]=[(fut?"Estreia nos cinemas em ":"Estreou nos cinemas em ")+isoTxt(iso)+(dist&&dist!=="—"?" ("+dist+")":""),...keep];
+  if(!fut&&!keep.some(w=>/[Ss]treaming/.test(w)))f[5].push("Streaming no Brasil: a confirmar");
+  f[4]="";}
+}
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let wins=store.get("oscar27:wins",{}),seen=store.get("oscar27:seen",{});
+const today=new Date();today.setHours(0,0,0,0);
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fd=s=>{const d=pd(s);return d.getDate()+" "+MES[d.getMonth()]};
+
+/* calendário: todas as datas de todos os prêmios, da temporada (a partir de dez) */
+const CAL=[];ORDER.forEach(ak=>A[ak].d.forEach(([dt,what])=>{if(dt>="2026-11-30")CAL.push([dt,A[ak].s.split(" ·")[0],what,ak])}));
+CAL.sort((a,b)=>a[0].localeCompare(b[0]));
+const nextI=CAL.findIndex(c=>pd(c[0])>=today);
+$("#cal").innerHTML=CAL.map((c,i)=>{const d=pd(c[0]),diff=Math.round((d-today)/864e5);
+ const cls=(nextI<0||i<nextI)?"past":(diff===Math.round((pd(CAL[nextI][0])-today)/864e5))?"next":"";
+ return `<button class="tk ${cls}" data-aw="${c[3]}"><span class="d">${String(d.getDate()).padStart(2,"0")} ${MES[d.getMonth()]}</span><span class="e">${esc(c[1])}</span><span class="s">${esc(c[2])} · ${diff<0?"feito":diff===0?"hoje":"em "+diff+"d"}</span></button>`}).join("");
+const nx=$("#cal .next");if(nx)$("#cal").scrollLeft=Math.max(0,nx.offsetLeft-16);
+const od=Math.round((pd("2027-03-14")-today)/864e5);
+$("#days").textContent=Math.max(od,0);if(od<=0)$("#dayslbl").textContent="o Oscar já foi";
+
+const NOMS={};for(const k in F)NOMS[k]=[];
+ORDER.forEach(ak=>A[ak].c.forEach((c,ci)=>c[1].forEach((n,ni)=>{if(NOMS[n[1]])NOMS[n[1]].push({ak,cat:c[0],who:n[0],key:ak+"|"+ci+"|"+ni,off:!!n[2]})})));
+function stOf(f){if(f[4]==="casa")return"casa";if(f[6]){const d=Math.round((pd(f[6])-today)/864e5);return d>0?"aguarde":d>=-28?"cinema":"passou"}return f[4]||"aguarde"}
+const film=id=>{const f=F[id];return{id,t:f[0],o:f[1],dist:f[2]||"",dbr:f[7]||"",date:f[3]||"Data no Brasil a confirmar",st:stOf(f),watch:f[5]||["Ainda sem data no Brasil — confira no JustWatch"]}};
+const ST={casa:"Em casa",cinema:"Nos cinemas",passou:"Já estreou",aguarde:"Em breve"};
+const MI={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+function stampDate(s){const m=/(\d{1,2}) (\w{3}) (\d{4})/.exec(s);return m&&MI[m[2]]?`'${m[3].slice(2)} ${MI[m[2]]} ${m[1]}`:""}
+
+let view="films",aw="all",wf="all",q="";
+const inAw=n=>aw==="all"||n.ak===aw;
+const cnt=id=>NOMS[id].filter(inAw).length;
+const won=id=>NOMS[id].filter(n=>inAw(n)&&n.off).length;
+
+function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+const POST=new Set(["ody", "bola", "dune", "phm", "inv", "pl", "whn", "rocky", "els", "ycse", "debut", "aoas", "fjord", "ts5", "mich", "dig", "beh", "sheep", "club", "obs", "coy", "iron", "ray", "tang", "wild", "hop", "back", "godz", "spidey", "father", "mino", "disc", "prime", "rose", "gentle", "pick", "wicker", "camp", "drama", "art", "tlc", "mouse", "jos", "heu", "boost", "wuth", "bone", "furious", "cliff", "power", "tuner", "clar", "dream", "paper", "ymym", "queen", "ben", "heron", "every", "fili", "grad", "fox", "naza", "harlem", "isgod", "madb", "maddie", "chris", "sense", "aton", "bed", "waves", "bfilm", "friend", "ifigo", "husk", "late", "misty", "hunt", "union", "rivals", "stmt", "runa", "mount", "eleph", "silent", "woman", "dau", "soldier", "p1518", "dreamed", "salut", "coward"]);
+function photo(id){const f=film(id),h=hash(id),hue=(h%60)+(h%2?10:190),v=h%3,own=store.get("capa:"+id,null),img=own||(POST.has(id)?"posters/"+id+".jpg":null);
+ const bg=`background:linear-gradient(${160+h%40}deg,hsl(${hue} 38% 46%),hsl(${(hue+25)%360} 45% 22%))`;
+ const orb=v===1?`<span class="orb" style="width:72%;aspect-ratio:1;left:14%;top:22%;background:radial-gradient(circle at 40% 38%,hsl(38 95% 72%),hsl(22 80% 48%) 68%,transparent 70%);opacity:.9"></span>`
+  :v===2?`<span class="orb" style="width:150%;aspect-ratio:1;left:-25%;top:-80%;border:2px solid #FFF1D066;box-shadow:0 0 0 16px #FFF1D014"></span>`
+  :`<span class="orb" style="width:50%;aspect-ratio:1;right:-10%;top:12%;background:hsl(${(hue+160)%360} 45% 62%);mix-blend-mode:soft-light"></span>`;
+ return `<div class="ph${img?" img":""}" style="${bg}">${img?`<img src="${img}" alt="" loading="lazy" decoding="async">`:""}${orb}<span class="pt">${esc(f.t)}</span><span class="date">${stampDate(f.date)}</span></div>`}
+function pola(id,mini){const h=hash(id),r=((h%5)-2)*.8,n=cnt(id),w=won(id);
+ return `<div class="pola" style="--r:${r}deg">${photo(id)}<span class="cap">${esc((film(id).dist.split(" ·")[0]||"").slice(0,22))}</span>${mini?"":`<span class="seal" aria-hidden="true">${n}</span>${w?`<span class="trof">★ ${w}</span>`:""}${seen[id]?'<span class="vi">já vi</span>':""}`}</div>`}
+
+const WB=[["all","Qualquer lugar"],["casa","Em casa"],["cinema","Nos cinemas"],["passou","Já estreou"],["aguarde","Em breve"]];
+function chips(){const list=[["all","Todos"],...ORDER.filter(k=>view==="cats"||A[k].c.length).map(k=>[k,A[k].s.split(" ·")[0]])];
+ const mk=(l,cur,g)=>l.map(([k,t])=>`<button class="chip" data-g="${g}" data-k="${k}" aria-pressed="${k===cur}">${esc(t)}</button>`).join("");
+ $("#chips").innerHTML=(view==="films"?mk(WB,wf,"w")+'<span class="sep"></span>':"")+mk(list,aw,"a");
+ const on=$("#chips [data-g=a][aria-pressed=true]");if(on&&aw!=="all")on.scrollIntoView({block:"nearest",inline:"center"})}
+$("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.g==="a")aw=b.dataset.k;else wf=b.dataset.k;render()};
+$("#cal").onclick=e=>{const b=e.target.closest("[data-aw]");if(!b)return;aw=b.dataset.aw;go("cats")};
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const match=id=>{if(!q)return true;const f=film(id);return norm([f.t,f.o,f.dist,...NOMS[id].map(n=>n.who)].join(" ")).includes(norm(q))};
+let openCats=new Set(store.get("oscar27:open",[]));
+
+function datesLine(a){return a.d.map(([d,w])=>`${w} ${fd(d)}`).join(" · ")}
+function render(){
+ if(view==="films"&&aw!=="all"&&!A[aw].c.length)aw="all";
+ chips();
+ $("#tFilms").setAttribute("aria-pressed",view==="films");$("#tCats").setAttribute("aria-pressed",view==="cats");
+ $("#films").hidden=view!=="films";$("#cats").hidden=view!=="cats";
+ if(view==="films"){
+  const ids=Object.keys(F).filter(id=>cnt(id)>0).filter(id=>wf==="all"||film(id).st===wf).filter(match).sort((a,b)=>cnt(b)-cnt(a)||won(b)-won(a)||film(a).t.localeCompare(film(b).t));
+  $("#note").textContent=`${ids.length} filmes · número = indicações${aw==="all"?" somando todos os prêmios":" em "+A[aw].n} · ★ = prêmios ganhos`;
+  $("#films").innerHTML=ids.length?ids.map(id=>{const f=film(id);return `<button class="film" data-id="${id}" aria-label="${esc(f.t)}, ${cnt(id)} indicações">${pola(id)}<span class="fname">${esc(f.t)}</span><span class="fmeta">${esc(f.date)}</span><span class="tag t-${f.st}">${ST[f.st]}</span></button>`}).join(""):`<p class="empty">nada por aqui com esses filtros…</p>`;
+ }else{
+  $("#note").textContent="Toque na categoria para abrir · ★ marca o seu palpite de vencedor · ganhadores oficiais vêm marcados";
+  const keys=aw==="all"?ORDER:[aw];
+  $("#cats").innerHTML=keys.map(ak=>{const a=A[ak];
+   if(!a.c.length)return q?"":`<section class="award"><h2>${esc(a.n)}</h2><p class="sub">${esc(a.sub)}</p><div class="pending">${esc(datesLine(a))}</div></section>`;
+   const cats=a.c.map((c,ci)=>{const rows=c[1].map((n,ni)=>({n,ni})).filter(({n})=>!q||norm(n[0]+" "+film(n[1]).t+" "+film(n[1]).o+" "+c[0]).includes(norm(q)));
+    if(!rows.length)return"";const id=ak+ci,offWin=c[1].some(n=>n[2]),mine=c[1].some((n,ni)=>wins[ak+"|"+ci+"|"+ni]);
+    const single=c[1].length===1;
+    return `<details class="cat" data-c="${id}"${openCats.has(id)||q||single||a.st==="done"?" open":""}><summary><span class="hand">${esc(c[0])}</span><span class="cnt">${offWin?"venceu":mine?"★ palpite":rows.length+" indicados"}</span></summary><ol>${rows.map(({n,ni})=>{const key=ak+"|"+ci+"|"+ni,off=!!n[2],w=off||!!wins[key];
+     const btn=offWin?(off?'<span class="medal" aria-label="vencedor oficial">venceu</span>':""):`<button class="win" data-w="${key}" aria-pressed="${!!wins[key]}" aria-label="Marcar palpite">★</button>`;
+     return `<li class="${w?"won":""}${offWin&&!off?" lost":""}"><button class="nom" data-id="${n[1]}"><b>${esc(n[0]||film(n[1]).t)}</b>${n[0]?`<small>${esc(film(n[1]).t)}</small>`:""}</button>${btn}</li>`}).join("")}</ol></details>`}).join("");
+   return `<section class="award"><h2>${esc(a.n)}</h2><p class="sub">${esc(a.sub)}${a.st==="noms"?" · "+esc(datesLine(a)):""}</p><div class="cats">${cats||'<p class="empty">nada encontrado…</p>'}</div></section>`}).join("")||'<p class="empty">nada encontrado…</p>';
+ }}
+$("#cats").addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.c)return;d.open?openCats.add(d.dataset.c):openCats.delete(d.dataset.c);store.set("oscar27:open",[...openCats])},true);
+
+function open(id){const f=film(id),ns=NOMS[id];
+ const list=ak=>{const l=ns.filter(n=>n.ak===ak);if(!l.length)return"";const w=l.filter(n=>n.off).length;
+  return `<h3>${esc(A[ak].n)} <small>· ${A[ak].st==="done"?w+(w===1?" prêmio":" prêmios"):l.length+(l.length===1?" indicação":" indicações")}</small></h3><ul>${l.map(n=>`<li class="${n.off?"won":wins[n.key]?"mine":""}"><b>${esc(n.cat)}</b><span>${esc(n.who||"Filme")}${n.off?" · venceu":""}</span></li>`).join("")}</ul>`};
+ const hasImg=!!store.get("capa:"+id,null),tw=ns.filter(n=>n.off).length;
+ $("#panel").innerHTML=`<div class="grab"></div><div class="phead"><button class="close" id="x" aria-label="Fechar">×</button></div>
+ <div class="hero">${pola(id,true)}<div><h2 id="sTitle">${esc(f.t)}</h2>${f.o!==f.t?`<p class="orig">${esc(f.o)}</p>`:""}<p class="orig">${esc(f.dist||"")}${f.dbr&&f.dbr!=="—"&&!f.dist.includes(f.dbr)?" · no Brasil: "+esc(f.dbr):""}</p><p class="tally"><b>${ns.length}</b> indicações${tw?` · <b>${tw}</b> ${tw===1?"prêmio":"prêmios"}`:""}</p></div></div>
+ <div class="box"><h4>estreia</h4><p>${esc(f.date)}</p></div>
+ <div class="box"><h4>onde ver · <span class="tag t-${f.st}" style="font-family:DM Sans">${ST[f.st]}</span></h4><ul class="watch">${f.watch.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
+ <div class="acts"><button class="btn pri" id="seenB">${seen[id]?"✓ Já vi":"Marcar como visto"}</button><a class="btn" href="https://www.justwatch.com/br/busca?q=${encodeURIComponent(f.o)}" target="_blank" rel="noopener">Ver no JustWatch</a><label class="btn">Trocar capa<input type="file" accept="image/*" id="capa" hidden></label>${hasImg?'<button class="btn" id="rmcapa">Remover capa</button>':""}</div>
+ <div class="noms">${ORDER.map(list).join("")}</div>`;
+ $("#sheet").classList.add("on");document.body.style.overflow="hidden";
+ $("#x").onclick=close;
+ $("#seenB").onclick=()=>{seen[id]=!seen[id];store.set("oscar27:seen",seen);open(id);render()};
+ const rm=$("#rmcapa");if(rm)rm.onclick=()=>{try{localStorage.removeItem("capa:"+id)}catch(e){}open(id);render()};
+ $("#capa").onchange=e=>{const file=e.target.files[0];if(!file)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=300;c.height=450;const x=c.getContext("2d");
+  const r=Math.max(300/im.width,450/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(300-w)/2,(450-h)/2,w,h);
+  if(!store.set("capa:"+id,c.toDataURL("image/jpeg",.78)))$("#note").textContent="Não deu pra salvar a capa neste aparelho.";URL.revokeObjectURL(im.src);open(id);render()};im.src=URL.createObjectURL(file)};
+ let y0=null;const p=$("#panel");
+ p.ontouchstart=e=>{y0=p.scrollTop<=0?e.touches[0].clientY:null};
+ p.ontouchend=e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>90)close();y0=null};
+}
+function close(){$("#sheet").classList.remove("on");document.body.style.overflow=""}
+$("#sheet").onclick=e=>{if(e.target.id==="sheet")close()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+
+document.body.addEventListener("click",e=>{const w=e.target.closest("[data-w]");if(w){const k=w.dataset.w,[ak,ci]=k.split("|"),was=w.getAttribute("aria-pressed")==="true";
+  for(const key in wins)if(key.startsWith(ak+"|"+ci+"|"))delete wins[key];if(!was)wins[k]=true;store.set("oscar27:wins",wins);render();return}
+ const b=e.target.closest("[data-id]");if(b&&!e.target.closest("#panel"))open(b.dataset.id)});
+function go(v){view=v;render();window.scrollTo({top:$(".filters").offsetTop-4,behavior:"smooth"})}
+$("#tFilms").onclick=()=>go("films");$("#tCats").onclick=()=>go("cats");
+$("#tSearch").onclick=()=>{window.scrollTo({top:$(".filters").offsetTop-4});$("#q").focus()};
+$("#q").oninput=e=>{q=e.target.value.trim();render()};
+render();
+}
+</script>
+</body>
+</html>
